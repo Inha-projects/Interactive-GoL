@@ -15,7 +15,7 @@ static void strip_newline(char *line)
     }
 }
 
-int board_save(const Board *b, const char *path)
+int board_save(const Board *b, const char *path, FILE *out)
 {
     FILE *file;
     int x;
@@ -23,7 +23,7 @@ int board_save(const Board *b, const char *path)
 
     file = fopen(path, "w");
     if (file == NULL) {
-        printf("Cannot write '%s': %s\n", path, strerror(errno));
+        fprintf(out, "Cannot write '%s': %s\n", path, strerror(errno));
         return 0;
     }
     for (y = 0; y < BOARD_HEIGHT; y++) {
@@ -40,7 +40,7 @@ int board_save(const Board *b, const char *path)
     return 1;
 }
 
-static int read_grid(FILE *file, Board *b, const char *path)
+static int read_grid(FILE *file, Board *b, const char *path, FILE *out)
 {
     char line[LINE_SIZE];
     int x;
@@ -48,14 +48,14 @@ static int read_grid(FILE *file, Board *b, const char *path)
 
     for (y = 0; y < BOARD_HEIGHT; y++) {
         if (fgets(line, LINE_SIZE, file) == NULL) {
-            printf("Invalid file '%s': expected %d lines, found %d.\n",
-                   path, BOARD_HEIGHT, y);
+            fprintf(out, "Invalid file '%s': expected %d lines, found %d.\n",
+                    path, BOARD_HEIGHT, y);
             return 0;
         }
         strip_newline(line);
         if (strlen(line) != BOARD_WIDTH) {
-            printf("Invalid file '%s': line %d must have %d characters.\n",
-                   path, y + 1, BOARD_WIDTH);
+            fprintf(out, "Invalid file '%s': line %d must have %d characters.\n",
+                    path, y + 1, BOARD_WIDTH);
             return 0;
         }
         for (x = 0; x < BOARD_WIDTH; x++) {
@@ -64,8 +64,8 @@ static int read_grid(FILE *file, Board *b, const char *path)
             } else if (line[x] == DEAD_CHAR) {
                 board_set(b, x, y, 0);
             } else {
-                printf("Invalid file '%s': unknown character at line %d, column %d.\n",
-                       path, y + 1, x + 1);
+                fprintf(out, "Invalid file '%s': unknown character at line %d, column %d.\n",
+                        path, y + 1, x + 1);
                 return 0;
             }
         }
@@ -73,14 +73,14 @@ static int read_grid(FILE *file, Board *b, const char *path)
     while (fgets(line, LINE_SIZE, file) != NULL) {
         strip_newline(line);
         if (line[0] != '\0') {
-            printf("Invalid file '%s': more than %d lines.\n", path, BOARD_HEIGHT);
+            fprintf(out, "Invalid file '%s': more than %d lines.\n", path, BOARD_HEIGHT);
             return 0;
         }
     }
     return 1;
 }
 
-int board_load(Board *b, const char *path)
+int board_load(Board *b, const char *path, FILE *out)
 {
     FILE *file;
     Board loaded;
@@ -88,11 +88,11 @@ int board_load(Board *b, const char *path)
 
     file = fopen(path, "r");
     if (file == NULL) {
-        printf("Cannot open '%s': %s\n", path, strerror(errno));
+        fprintf(out, "Cannot open '%s': %s\n", path, strerror(errno));
         return 0;
     }
     board_init(&loaded);
-    ok = read_grid(file, &loaded, path);
+    ok = read_grid(file, &loaded, path, out);
     fclose(file);
     if (ok) {
         *b = loaded;

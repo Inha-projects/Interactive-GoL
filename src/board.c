@@ -39,7 +39,7 @@ int board_get(const Board *b, int x, int y)
     return b->cells[y][x];
 }
 
-void board_display(const Board *b)
+void board_display(const Board *b, FILE *out)
 {
     int x;
     int y;
@@ -47,11 +47,11 @@ void board_display(const Board *b)
     for (y = 0; y < BOARD_HEIGHT; y++) {
         for (x = 0; x < BOARD_WIDTH; x++) {
             if (board_get(b, x, y)) {
-                putchar(ALIVE_CHAR);
+                fputc(ALIVE_CHAR, out);
             } else {
-                putchar(DEAD_CHAR);
+                fputc(DEAD_CHAR, out);
             }
         }
-        putchar('\n');
+        fputc('\n', out);
     }
 }

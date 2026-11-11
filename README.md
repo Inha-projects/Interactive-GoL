@@ -14,13 +14,15 @@ Interactive-GoL/
 │   ├── life.h        # neighbor counting and next-generation computation
 │   ├── shell.h       # command parsing and dispatch
 │   ├── file_io.h     # load and save
-│   └── stats.h       # report printed by the stats command
+│   ├── stats.h       # report printed by the stats command
+│   └── ui.h          # full-screen ncurses interface (-n)
 ├── src/              # sources (.c)
 │   ├── board.c
 │   ├── life.c
 │   ├── shell.c
 │   ├── file_io.c
-│   └── stats.c
+│   ├── stats.c
+│   └── ui.c
 ├── saves/            # example save files (see "Example boards")
 └── build/            # object files (.o), created by make, not versioned
 ```
@@ -45,11 +47,23 @@ gcc -Wall -Wextra -std=c99 -Iinclude -o game_of_life main.c src/*.c
 ## Usage
 
 ```
-./game_of_life              # start with an empty board
-./game_of_life [file]       # load the board from [file]
+./game_of_life              # start with an empty board, plain shell
+./game_of_life [file]       # load the board from [file], plain shell
+./game_of_life -n [file]    # full-screen ncurses interface
 ```
 
 If `[file]` does not exist, the board starts empty and the file is created on the first `save`.
+
+### Full-screen mode (`-n`)
+
+With `-n` the board is drawn in the center of the screen and redrawn in place, so nothing scrolls. Type a command in the input box at the bottom and press Enter. `compute n` redraws the board after every generation, so you see the cells move; press `Esc` to stop it early.
+
+- The command output appears on the message line, or in a box when it has several lines. Press any key to close the box.
+- Arrow keys scroll the view when the terminal is smaller than the board (it needs 102 x 36 to show everything).
+- `Esc` (when no command is running) or `exit` quits and restores the terminal.
+- Dead cells are blank in this mode; the commands are the same as in the plain shell.
+
+The plain shell (without `-n`) keeps the old behavior: each command prints its output in the terminal.
 
 ### Example boards
 
@@ -65,6 +79,7 @@ Load one with `./game_of_life saves/<name>.save`, then alternate `compute` and `
 | `r_pentomino.save` | 5 cells in the middle of the board | Chaotic growth, then stable from tick 393 (48 cells) |
 | `acorn.save` | 7 cells in the middle of the board | Chaotic growth, then stable from tick 1104 (85 cells) |
 | `soup.save` | Random board, 885 alive cells (about 30%) | Crowded simulation, stable from tick 912 (99 cells) |
+| `animation.save` | A Gosper glider gun, a pulsar and a toad | Good for watching with `-n`: the gun fires a glider every 30 ticks, the pulsar pulses; `compute 100` ends at 125 cells |
 
 "Stable" means that only still lifes and period-2 oscillators are left. These numbers depend on the board size (100x30, wrapped).
 

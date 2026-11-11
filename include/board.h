@@ -1,6 +1,8 @@
 #ifndef BOARD_H
 #define BOARD_H
 
+#include <stdio.h>
+
 #define BOARD_WIDTH  100
 #define BOARD_HEIGHT 30
 
@@ -21,7 +23,7 @@ int board_set(Board *b, int x, int y, int alive);
 /* Read one cell. Returns 0 if (x, y) is outside the board. */
 int board_get(const Board *b, int x, int y);
 
-/* Print the board. */
-void board_display(const Board *b);
+/* Write the board as text to `out`. */
+void board_display(const Board *b, FILE *out);
 
 #endif

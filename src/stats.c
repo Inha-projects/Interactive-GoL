@@ -23,34 +23,34 @@ void stats_init(Stats *s, const Board *b)
     s->start_alive = count_alive(b);
 }
 
-static void display_board(const char *save_path)
+static void display_board(const char *save_path, FILE *out)
 {
-    printf("Board\n");
-    printf("  Size:         %d x %d (%d cells)\n",
-           BOARD_WIDTH, BOARD_HEIGHT, BOARD_WIDTH * BOARD_HEIGHT);
-    printf("  Edges:        wrapped\n");
+    fprintf(out, "Board\n");
+    fprintf(out, "  Size:         %d x %d (%d cells)\n",
+            BOARD_WIDTH, BOARD_HEIGHT, BOARD_WIDTH * BOARD_HEIGHT);
+    fprintf(out, "  Edges:        wrapped\n");
     if (save_path[0] != '\0') {
-        printf("  Save file:    %s\n", save_path);
+        fprintf(out, "  Save file:    %s\n", save_path);
     } else {
-        printf("  Save file:    none (save will use %s)\n", DEFAULT_SAVE_FILE);
+        fprintf(out, "  Save file:    none (save will use %s)\n", DEFAULT_SAVE_FILE);
     }
 }
 
-static void display_population(const Stats *s, const Board *b)
+static void display_population(const Stats *s, const Board *b, FILE *out)
 {
     int total = BOARD_WIDTH * BOARD_HEIGHT;
     int alive = count_alive(b);
 
-    printf("Population\n");
-    printf("  Generation:   %d\n", s->generation);
-    printf("  Alive cells:  %d (%.2f%% of the board)\n",
-           alive, 100.0 * alive / total);
-    printf("  Dead cells:   %d\n", total - alive);
-    printf("  At start:     %d alive (%+d since)\n",
-           s->start_alive, alive - s->start_alive);
+    fprintf(out, "Population\n");
+    fprintf(out, "  Generation:   %d\n", s->generation);
+    fprintf(out, "  Alive cells:  %d (%.2f%% of the board)\n",
+            alive, 100.0 * alive / total);
+    fprintf(out, "  Dead cells:   %d\n", total - alive);
+    fprintf(out, "  At start:     %d alive (%+d since)\n",
+            s->start_alive, alive - s->start_alive);
 }
 
-static void display_position(const Board *b)
+static void display_position(const Board *b, FILE *out)
 {
     int min_x = BOARD_WIDTH;
     int max_x = -1;
@@ -77,16 +77,16 @@ static void display_position(const Board *b)
             }
         }
     }
-    printf("Position of the alive cells\n");
+    fprintf(out, "Position of the alive cells\n");
     if (max_x == -1) {
-        printf("  No alive cell.\n");
+        fprintf(out, "  No alive cell.\n");
         return;
     }
-    printf("  Columns (x):  %d to %d\n", min_x, max_x);
-    printf("  Rows (y):     %d to %d\n", min_y, max_y);
+    fprintf(out, "  Columns (x):  %d to %d\n", min_x, max_x);
+    fprintf(out, "  Rows (y):     %d to %d\n", min_y, max_y);
 }
 
-static void display_next_tick(const Board *b)
+static void display_next_tick(const Board *b, FILE *out)
 {
     int births = 0;
     int deaths = 0;
@@ -109,23 +109,23 @@ static void display_next_tick(const Board *b)
             }
         }
     }
-    printf("Next tick\n");
-    printf("  Births:       %d\n", births);
-    printf("  Deaths:       %d\n", deaths);
-    printf("  Survivors:    %d\n", survivors);
+    fprintf(out, "Next tick\n");
+    fprintf(out, "  Births:       %d\n", births);
+    fprintf(out, "  Deaths:       %d\n", deaths);
+    fprintf(out, "  Survivors:    %d\n", survivors);
     if (survivors + deaths == 0) {
-        printf("  State:        empty\n");
+        fprintf(out, "  State:        empty\n");
     } else if (births == 0 && deaths == 0) {
-        printf("  State:        stable (the board will not change)\n");
+        fprintf(out, "  State:        stable (the board will not change)\n");
     } else {
-        printf("  State:        changing\n");
+        fprintf(out, "  State:        changing\n");
     }
 }
 
-void stats_display(const Stats *s, const Board *b, const char *save_path)
+void stats_display(const Stats *s, const Board *b, const char *save_path, FILE *out)
 {
-    display_board(save_path);
-    display_population(s, b);
-    display_position(b);
-    display_next_tick(b);
+    display_board(save_path, out);
+    display_population(s, b, out);
+    display_position(b, out);
+    display_next_tick(b, out);
 }
